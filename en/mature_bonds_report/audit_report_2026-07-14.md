@@ -1,6 +1,6 @@
 # Audit otcheta by portfelyu korotkikh bonds
 
-Date provedeniya: 14 iyulya 2026 year.
+Date provedeniya: 14 July 2026 year.
 
 ## Osnovanie
 
@@ -8,11 +8,11 @@ Provereny vosproizvodimost dizayna of Python-generatora, polnota zhurnala operat
 
 ## Vyyavlennaya oshibka zhurnala operatsiy
 
-Issue `RU000A106HF5` — ELRESh 1R1 — byl priobreten 18 iyunya 2026 year in kolichestve 52 lotov. Net tsena pokupki sostavila 99,39% of par, gryaznaya tsena — 1 018,50 RUB. on obligatsiyu, obshchiy turnover — 52 962,00 RUB.
+Issue `RU000A106HF5` — ELRESh 1R1 — byl priobreten 18 June 2026 year in kolichestve 52 lotov. Net tsena pokupki sostavila 99,39% of par, gryaznaya tsena — 1 018,50 RUB. on obligatsiyu, obshchiy turnover — 52 962,00 RUB.
 
-Operatsiya prisutstvovala in kanonicheskom lock-fayle kak chast sobytiya `final_snapshot`. Funktsiya formirovaniya HTML isklyuchala vse sobytiya dannogo tipa of vidimogo zhurnala. Vsledstvie etogo pozitsiya otobrazhalas in sostave portfolio and under pogashenii 6 iyulya 2026 year, a pokupka 18 iyunya 2026 year otsutstvovala in otchetnosti.
+Operatsiya prisutstvovala in kanonicheskom lock-fayle kak chast sobytiya `final_snapshot`. Funktsiya formirovaniya HTML isklyuchala vse sobytiya dannogo tipa of vidimogo zhurnala. Vsledstvie etogo pozitsiya otobrazhalas in sostave portfolio and under pogashenii 6 July 2026 year, a pokupka 18 June 2026 year otsutstvovala in otchetnosti.
 
-Ispravlenie: sobytie 18 iyunya vklyucheno in zhurnal kak «Rebalans model portfolio». In nem otrazheny vosem zakrytiy prezhnego sostava and vosem pokupok novogo sostava, vklyuchaya ELRESh 1R1.
+Ispravlenie: sobytie 18 June vklyucheno in zhurnal kak «Rebalans model portfolio». In nem otrazheny vosem zakrytiy prezhnego sostava and vosem pokupok novogo sostava, vklyuchaya ELRESh 1R1.
 
 ## Kontrol tranzaktsionnoy tselostnosti
 
@@ -58,7 +58,7 @@ Proverka in brauzere vypolnena on razresheniyakh 1280 × 720 and 390 × 844:
 - interval mezhdu sosednimi sobytiyami — 24 px;
 - uzlov valyutnoy struktury — 0;
 - oshibok and preduprezhdeniy konsoli — 0;
-- pokupka `RU000A106HF5` from 18 iyunya 2026 year otobrazhaetsya in zhurnale;
+- pokupka `RU000A106HF5` from 18 June 2026 year otobrazhaetsya in zhurnale;
 - mobile-legenda benchmarkov sokrashchena until «Strategy», `RGBI TR`, `RUCB TRNS`, `AKMB`.
 
 ## Ogranicheniya

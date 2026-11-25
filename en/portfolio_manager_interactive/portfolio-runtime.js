@@ -338,7 +338,9 @@
     const question = questions[state.step];
     $("#questionKicker").textContent = t(question.kicker);
     $("#questionTitle").textContent = t(question.title);
-    $("#questionHelp").textContent = t(question.help);
+    $("#questionHelp").textContent = t(question.help) + (state.step === 0 && DATA.forecastThrough
+      ? (state.locale === "en" ? ` Detailed forecasts are available through ${DATA.forecastThrough}; allocation still reflects your selected investment horizon.`
+        : ` Detalnyy forecast dostupen until ${DATA.forecastThrough}; sostav uchityvaet vybrannyy investitsionnyy srok.`) : "");
     $("#questionBody").innerHTML = question.body();
     $("#validationMessage").textContent = "";
     $("#progressLabel").textContent = `${state.step + 1} / ${questions.length}`;
@@ -573,6 +575,7 @@
     const add = (id, weight, roleKey) => {
       if (weight <= 0) return;
       const instrument = DATA.instruments[id];
+      if (!instrument || instrument.available === false) return;
       const isDirect = instrument && !instrument.manager && instrument.kind !== "money";
       const existingDirect = result.filter((holding) => holding.id === id).reduce((sum, holding) => sum + holding.weight, 0);
       const accepted = isDirect ? Math.min(weight, Math.max(0, state.maxIssuer - existingDirect)) : weight;
@@ -751,17 +754,25 @@
   }
 
   function observeClassicConstructor() {
+    const loading = $("#constructorLoading");
+    if (loading && $("#constructorFrame").contentDocument?.querySelector(".page")) loading.hidden = true;
     resizeClassicConstructor();
     window.setTimeout(resizeClassicConstructor, 300);
     window.setTimeout(resizeClassicConstructor, 1200);
   }
 
   function loadClassicConstructor() {
+    const loading = $("#constructorLoading");
+    if (loading) loading.textContent = state.locale === "en"
+      ? "Loading portfolio data and calculations…" : "Loading portfolio data and calculations…";
     const scenario = state.scenarios[state.selectedScenario];
     const constructorName = "constructor-ru.html";
     if (!scenario) {
-      const emptyUrl = `${constructorName}?v=20260930-locale-2`;
-      if ($("#constructorFrame").getAttribute("src") !== emptyUrl) $("#constructorFrame").src = emptyUrl;
+      const emptyUrl = `${constructorName}?v=20261126-audit1`;
+      if ($("#constructorFrame").getAttribute("src") !== emptyUrl) {
+        if (loading) loading.hidden = false;
+        $("#constructorFrame").src = emptyUrl;
+      }
       return;
     }
     const payload = {
@@ -774,8 +785,9 @@
       }))
     };
     const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-    const url = `${constructorName}?v=20260930-locale-2&g=${payloadToken(encoded)}#nr-beta=${encoded}`;
+    const url = `${constructorName}?v=20261126-audit1&g=${payloadToken(encoded)}#nr-beta=${encoded}`;
     if ($("#constructorFrame").getAttribute("src") === url) return;
+    if (loading) loading.hidden = false;
     $("#constructorFrame").src = url;
   }
 

@@ -1,6 +1,6 @@
 # Aktualnye fayly proekta
 
-Date aktualizatsii: 14 iyulya 2026 year.
+Date aktualizatsii: 14 July 2026 year.
 
 ## Osnovnye fayly
 
@@ -11,16 +11,16 @@ Date aktualizatsii: 14 iyulya 2026 year.
 - `transaction_ledger.json` — polnyy mashinnyy zhurnal pokupok, prodazh, pogasheniy and sostava posle kazhdoy operatsii.
 - `audit_report_2026-07-14.md` — rezultaty raschetnogo, tranzaktsionnogo and vizualnogo audita.
 - `mature_bonds_report.ipynb` — vosproizvodimyy scenario formirovaniya otcheta.
-- `portfolio_lock_2026-06-18.json` — kanonicheskiy neizmenyaemyy srez sostava, istorii sdelok, krivoy kapitala and benchmarkov by 18 iyunya 2026 year.
+- `portfolio_lock_2026-06-18.json` — kanonicheskiy neizmenyaemyy srez sostava, istorii sdelok, krivoy kapitala and benchmarkov by 18 June 2026 year.
 - `freeze_portfolio.py` — odnorazovyy sluzhebnyy scenario pervichnoy fiksatsii; povtornaya zapis sushchestvuyushchego lock-fayla zapreshchena.
 - `../asset_cards/` — obshchaya biblioteka kartochek aktivov Design Lab; lokalnye dubli in kataloge otcheta ne formiruyutsya.
 - `assets/background-water.png` — fonovaya tekstura of deystvuyushchey dizayn-sistemy.
 
 ## Kontrolnaya date
 
-- Date kanonicheskoy fiksatsii: 18 iyunya 2026 year.
+- Date kanonicheskoy fiksatsii: 18 June 2026 year.
 - Portfolio value on datu fiksatsii: 1 514 156,62 RUB.
 - Chislo zafiksirovannykh sobytiy: 13.
 - Iskhodnyy kapital: 1 000 000 RUB.
 
-Istoriya by 18 iyunya 2026 year chitaetsya of lock-fayla and proveryaetsya by SHA-256. Novye sobytiya dobavlyayutsya tolko posle daty fiksatsii. Pered zapisyu otcheta generator sveryaet vse izmeneniya sostava with zhurnalom operatsiy. Povrezhdenie lock-fayla or nesvodimost tranzaktsiy privodit to ostanovke generatsii.
+Istoriya by 18 June 2026 year chitaetsya of lock-fayla and proveryaetsya by SHA-256. Novye sobytiya dobavlyayutsya tolko posle daty fiksatsii. Pered zapisyu otcheta generator sveryaet vse izmeneniya sostava with zhurnalom operatsiy. Povrezhdenie lock-fayla or nesvodimost tranzaktsiy privodit to ostanovke generatsii.

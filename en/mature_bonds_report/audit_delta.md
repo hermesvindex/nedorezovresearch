@@ -1,6 +1,6 @@
 # Audit metodologii, raschetov and dizayna
 
-Date provedeniya: 11 iyunya 2026 year.
+Date provedeniya: 11 June 2026 year.
 
 ## Osnovanie
 
@@ -18,7 +18,7 @@ Proveden polnyy audit otcheta by obligatsiyam with pogasheniem until kontsa 2026
 | Maksimalnaya prosadka | -2,049% | -1,932% | +0,117 pp | glubina snizhena on 5,72% |
 | Chislo positions | 8 | 6 | -2 | -25,00% |
 
-Period sravneniya: with 3 yanvarya 2025 year by 5 iyunya 2026 year. Rost return obuslovlen ispravleniem ucheta denezhnykh potokov and perekhodom to portfelyu of shesti issues. Kontsentratsiya ogranichena shestyu emitentami, maksimalnyy ves sostavlyaet 21,06%.
+Period sravneniya: with 3 January 2025 year by 5 June 2026 year. Rost return obuslovlen ispravleniem ucheta denezhnykh potokov and perekhodom to portfelyu of shesti issues. Kontsentratsiya ogranichena shestyu emitentami, maksimalnyy ves sostavlyaet 21,06%.
 
 ## Raschetnaya logika
 

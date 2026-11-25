@@ -65,21 +65,17 @@
     return Number.isNaN(date.getTime()) ? '—' : dateFormat.format(date);
   }
 
-  // TEMPORARY RELEASE BLOCK: live data for the October 2026 Bank of Russia decision.
-  const polymarketEndpoint = 'https://gamma-api.polymarket.com/events/slug/bank-of-russia-decision-in-october-20260724021538830';
-  const decisionBlock = document.querySelector('[data-temporary-block="cbr-october-2026"]');
+  // Next event selected by the daily pipeline; static snapshot survives API outages.
+  const polymarketEndpoint = 'https://gamma-api.polymarket.com/events/slug/bank-of-russia-decision-in-december';
+  const decisionBlock = document.querySelector('[data-decision-market="cbr"]');
   const decisionChartCanvas = decisionBlock?.querySelector('[data-decision-chart]');
   const decisionChartPlot = decisionBlock?.querySelector('.decision-chart__plot');
   const decisionChartTooltip = decisionBlock?.querySelector('[data-decision-tooltip]');
   const decisionChartCursor = decisionBlock?.querySelector('[data-decision-cursor]');
-  const decisionPalette = {
-    Decrease: { label: 'Rate cut', color: '#FF6A00' },
-    'No Change': { label: 'No change', color: '#355E78' },
-    Increase: { label: 'Rate increase', color: '#0F2233' }
-  };
+  const decisionPalette = {"50+ bps decrease": {"label": "Cut of 50 bps or more", "color": "#FF6A00"}, "25 bps decrease": {"label": "Cut of 25 bps", "color": "#C95700"}, "No change": {"label": "No change", "color": "#355E78"}, "25 bps increase": {"label": "Increase of 25 bps", "color": "#326A59"}, "50+ bps increase": {"label": "Increase of 50 bps or more", "color": "#0F2233"}};
   const chartDateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Moscow' });
   const tooltipDateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow' });
-  const decisionOrder = ['Decrease', 'No Change', 'Increase'];
+  const decisionOrder = Object.keys(decisionPalette);
   let decisionChartSeries = [];
   let decisionChartGeometry = null;
   let historyUpdatedAt = 0;
@@ -269,15 +265,39 @@
 
   async function refreshDecisionMarket() {
     if (!decisionBlock || typeof window.fetch !== 'function') return;
+    function markUnavailable(expired) {
+      const stamp = decisionBlock.querySelector('[data-polymarket-stamp]');
+      if (stamp) {
+        stamp.dataset.state = expired ? 'closed' : 'stale';
+        stamp.textContent = expired ? 'Polymarket · market closed; waiting for the next event'
+          : stamp.textContent.replace(/ · update unavailable/g, '') + ' · update unavailable';
+      }
+      if (expired) {
+        decisionBlock.querySelectorAll('.decision-spotlight__outcomes, .decision-chart').forEach(element => {
+          element.hidden = true;
+          element.style.setProperty('display', 'none', 'important');
+        });
+        const eyebrow = decisionBlock.querySelector('.decision-spotlight__eyebrow');
+        if (eyebrow) eyebrow.textContent = 'Waiting for the next event';
+      }
+    }
+    if (new Date() > new Date('2026-12-18T23:59:59+03:00')) {
+      markUnavailable(true);
+      return;
+    }
     try {
       const response = await window.fetch(polymarketEndpoint, { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`Polymarket API: ${response.status}`);
       const eventData = await response.json();
+      if (eventData.closed || new Date(eventData.endDate) < new Date()) {
+        markUnavailable(true);
+        return;
+      }
       const sourceTimestamp = response.headers.get('last-modified');
       renderDecisionMarket(eventData, sourceTimestamp ? new Date(sourceTimestamp) : new Date());
       refreshDecisionHistory(eventData).catch(() => {});
     } catch (error) {
-      // Keep the timestamped static snapshot already rendered in the document.
+      markUnavailable(false);
     }
   }
 

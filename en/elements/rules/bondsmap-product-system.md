@@ -2,7 +2,7 @@
 
 ## Osnovanie
 
-Sistema vydelena of prinyatoy versii `bondsmap_beta/bondsmap.html` posle iteratsiy 14 iyulya 2026 year. Istochnikom geometrii header ostaetsya `elements/headers/bonds-map.html`. Ostalnye kontrakty razmeshcheny in `elements/assets/product-system.css`.
+Sistema vydelena of prinyatoy versii `bondsmap_beta/bondsmap.html` posle iteratsiy 14 July 2026 year. Istochnikom geometrii header ostaetsya `elements/headers/bonds-map.html`. Ostalnye kontrakty razmeshcheny in `elements/assets/product-system.css`.
 
 ## Brend-palitra
 

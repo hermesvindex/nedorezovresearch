@@ -7,7 +7,7 @@
   <title>Конструктор портфеля</title>
   <script src="../shared/vendor/plotly-2.35.2.min.js"></script>
   <script src="../shared/compact-data-v2.js"></script>
-  <script src="../shared/data/portfolio/base/701a7cf16ee1f3e4eb57.js"></script>
+  <script src="../shared/data/portfolio/base/24343599d282f65e17a4.js"></script>
   <script>window.__PMI_BOOTSTRAP__=window.NRCompact.materialize("portfolio:bootstrap");</script>
   <style>
     :root {
@@ -459,6 +459,7 @@
     </header>
 
     <main class="analytics">
+      <p id="importHorizonNotice" role="status" hidden style="padding:12px;font-size:14px;line-height:1.5;border:1px solid currentColor;border-radius:8px"></p>
       <section class="grid-main">
         <div class="chart-card card donut-card" id="portfolioOverviewCard"><div class="portfolio-empty" id="portfolioEmptyState" hidden><div class="portfolio-empty__inner"><h2>Портфель пока пуст</h2><p>Добавьте инструменты вручную или сформируйте портфель по вашим целям и допустимому риску.</p><div class="portfolio-empty__actions"><button class="generate-launch" id="emptyGenerateBtn"><span class="action-label action-label--full">Сгенерировать портфель</span><span class="action-label action-label--short">Сгенерировать</span></button><button class="search-launch" id="emptyAddBtn"><span class="action-label action-label--full">Добавить активы</span><span class="action-label action-label--short">Добавить</span></button></div></div></div><div class="donut-layout" id="portfolioOverviewContent"><div class="donut-chart-wrap"><div id="plotDonut" style="height:460px;"></div><div class="donut-center" id="donutCenter"><div class="donut-center__label">Ожидаемая доходность</div><div class="donut-center__return" id="donutReturn">0%</div><div class="donut-center__date" id="donutDate"></div><div class="donut-center__risk-label">Оценка риска</div><div class="donut-center__risk" id="donutRisk">0%</div></div></div><div id="classCards" class="class-grid"></div></div></div>
       </section>
@@ -667,7 +668,7 @@
         payload.holdings.forEach((holding) => {
           const secid = resolveIdentifierToSecid(holding.identifier);
           const item = secid ? catalogMap[secid] : null;
-          const lotCostRub = Number(item?.entry_lot_cost_rub || 0);
+          const lotCostRub = item?.available ? Number(item.entry_lot_cost_rub || 0) : 0;
           const budgetRub = amountRub * Number(holding.weight || 0) / 100;
           const lots = lotCostRub > 0 ? Math.floor(budgetRub / lotCostRub) : 0;
           if (lots > 0) grouped.set(secid, (grouped.get(secid) || 0) + lots);
@@ -675,12 +676,16 @@
         document.documentElement.classList.add('nr-beta-imported');
         const target = new Date(`${meta.last_date}T12:00:00`);
         target.setMonth(target.getMonth() + Math.max(1, Number(payload.horizonMonths || 12)));
-        const horizonDate = (meta.horizon_dates || [meta.horizon_date]).reduce((best, date) => {
-          return Math.abs(new Date(`${date}T12:00:00`) - target) < Math.abs(new Date(`${best}T12:00:00`) - target) ? date : best;
-        }, meta.horizon_date);
-        const imported = { portfolio: [...grouped].map(([secid, lots]) => ({ secid, lots })), horizonDate };
+        const eligibleDates = (meta.horizon_dates || [meta.horizon_date]).filter(
+          date => new Date(`${date}T12:00:00`) <= target
+        ).sort();
+        const horizonDate = eligibleDates[eligibleDates.length - 1] || meta.last_date;
+        const requestedMonths = Math.max(1, Number(payload.horizonMonths || 12));
+        const portfolio = [...grouped].map(([secid, lots]) => ({ secid, lots }));
+        const investedRub = portfolio.reduce((sum, line) => sum + line.lots * Number(catalogMap[line.secid].entry_lot_cost_rub || 0), 0);
+        const imported = { portfolio, cashRub: Math.max(0, amountRub - investedRub), horizonDate, requestedMonths };
         document.documentElement.dataset.betaImportCount = String(imported.portfolio.length);
-        localStorage.setItem(storageKey, JSON.stringify({ portfolio: imported.portfolio, horizonDate, currencyView: 'RUB' }));
+        localStorage.setItem(storageKey, JSON.stringify({ portfolio: imported.portfolio, cashRub: imported.cashRub, requestedMonths: imported.requestedMonths, horizonDate, currencyView: 'RUB' }));
         if (importToken) localStorage.setItem(importTokenKey, importToken);
         try { history.replaceState(null, '', `${location.pathname}${location.search}`); } catch (_) {}
         return imported;
@@ -696,6 +701,8 @@
     const savedConstructorState = loadPortfolio();
 
     const state = {
+      cashRub: Math.max(0, Number((betaPortfolio || savedConstructorState).cashRub) || 0),
+      requestedMonths: Number((betaPortfolio || savedConstructorState).requestedMonths) || 0,
       query: '',
       searchActive: false,
       highlightedIndex: 0,
@@ -753,6 +760,8 @@
         const horizonCustomized = !Array.isArray(parsed) && parsed.horizonCustomized === true;
         return {
           portfolio: migratedPortfolio,
+          cashRub: Math.max(0, Number(parsed.cashRub) || 0),
+          requestedMonths: Number(parsed.requestedMonths) || 0,
           horizonDate: isStandardPortfolio && !horizonCustomized
             ? meta.horizon_date
             : (!Array.isArray(parsed) && parsed.horizonDate ? parsed.horizonDate : meta.horizon_date),
@@ -767,6 +776,8 @@
     function savePortfolio() {
       localStorage.setItem(storageKey, JSON.stringify({
         portfolio: state.portfolio,
+        cashRub: state.cashRub,
+        requestedMonths: state.requestedMonths,
         horizonDate: state.selectedHorizonInput,
         horizonCustomized: state.horizonCustomized,
         currencyView: state.currencyView
@@ -1065,16 +1076,8 @@
       const requested = new Date(raw);
       const dates = (meta.horizon_dates || [meta.horizon_date]).slice();
       if (!dates.length || Number.isNaN(requested.getTime())) return meta.horizon_date;
-      let best = dates[0];
-      let bestDiff = Math.abs(new Date(best).getTime() - requested.getTime());
-      for (const date of dates.slice(1)) {
-        const diff = Math.abs(new Date(date).getTime() - requested.getTime());
-        if (diff < bestDiff) {
-          best = date;
-          bestDiff = diff;
-        }
-      }
-      return best;
+      const eligible = dates.filter(date => new Date(date).getTime() <= requested.getTime()).sort();
+      return eligible[eligible.length - 1] || meta.last_date;
     }
 
     function addPreview(item) {
@@ -1098,7 +1101,7 @@
           restRub: 0,
           disabled: lots <= 0,
           text: lots > 0
-            ? `Будет добавлено ${fmtQty(lots)} лот(ов) / ${fmtQty(units)} шт. Расчет покупки проводится по цене без НКД, дробление лота не применяется.`
+            ? `Будет добавлено ${fmtQty(lots)} лот(ов) / ${fmtQty(units)} шт. Расчет покупки проводится по цене с НКД для облигаций, дробление лота не применяется.`
             : 'Введите количество лотов.'
         };
       }
@@ -1139,6 +1142,10 @@
       if (!item) return null;
       const horizons = item.horizons || {};
       const resolved = resolvedHorizonDate();
+      if (resolved <= meta.last_date) return {
+        horizon_value: Number(item.unit_current || 0), pnl: 0,
+        coupons_rub: 0, amort_rub: 0, dividends_rub: 0, reinvest_rub: 0
+      };
       return horizons[resolved] || horizons[meta.horizon_date] || null;
     }
 
@@ -1172,6 +1179,15 @@
           note: (snap && snap.note) || item.note || '',
         });
       }
+      if (state.cashRub > 0) rows.push({
+        secid: 'CASH_RUB', title: 'Денежный остаток',
+        category: 'Денежный рынок', currency: 'RUB', etf_company: 'Cash',
+        lots: 1, qtyUnits: 1, currentValue: state.cashRub, horizonValue: state.cashRub,
+        projectedFutureRub: state.cashRub, pnl: 0, annual_vol: 0, risk_native: 0,
+        risk_beta: 0, risk_factor: 'Cash', couponsRub: 0, amortRub: 0,
+        dividendsRub: 0, reinvestRub: 0, currentAciRub: 0,
+        note: 'Рубли без начисления процентов. Остаток включен в капитал и веса.'
+      });
       const categoryOrder = {
         'Облигации в рублях': 0,
         'Облигации валютные': 1,
@@ -1268,7 +1284,7 @@
           </div>
           <button id="addPositionBtn" class="add-btn" ${canAdd ? '' : 'disabled'}>Добавить</button>
         </div>
-        <div class="preview-note">${escapeHtml(preview.text)}${item.is_real_bond ? ' Покупка по сумме для облигаций рассчитывается по цене без НКД, дробление лота не применяется.' : ''}</div>
+        <div class="preview-note">${escapeHtml(preview.text)}${item.is_real_bond ? ' Покупка по сумме для облигаций рассчитывается по цене с НКД, дробление лота не применяется.' : ''}</div>
       `;
       els.selectedCard.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1303,7 +1319,7 @@
       const noteEl = els.selectedCard.querySelector('.preview-note');
       if (addBtn) addBtn.disabled = !!preview.disabled;
       if (noteEl) {
-        noteEl.textContent = preview.text + (item.is_real_bond ? ' Покупка по сумме для облигаций рассчитывается по цене без НКД, дробление лота не применяется.' : '');
+        noteEl.textContent = preview.text + (item.is_real_bond ? ' Покупка по сумме для облигаций рассчитывается по цене с НКД, дробление лота не применяется.' : '');
       }
     }
 
@@ -1400,7 +1416,7 @@
               <tr class="asset-row" data-secid="${escapeHtml(row.secid)}">
                 <td><b>${escapeHtml(row.secid)}</b><br><span class="muted">${escapeHtml(row.title)}</span></td>
                 <td>${escapeHtml(row.category)}</td>
-                <td><input class="lots-input" data-lots-secid="${escapeHtml(row.secid)}" type="number" min="0" step="1" value="${Math.max(0, Math.floor(Number(row.lots) || 0))}"></td>
+                <td><input ${row.secid === 'CASH_RUB' ? 'disabled' : ''} class="lots-input" data-lots-secid="${escapeHtml(row.secid)}" type="number" min="0" step="1" value="${Math.max(0, Math.floor(Number(row.lots) || 0))}"></td>
                 <td class="num">${fmtMoneyView(row.currentValue, 'current')}</td>
                 <td class="num">${fmtPct(share, 2)}</td>
                 <td class="num"><span class="chip ${expectedReturn >= 0 ? 'pos' : 'neg'}">${fmtSignedPct(expectedReturn, 2)}</span></td>
@@ -1442,6 +1458,7 @@
           btn.classList.add('is-pressing');
           btn.closest('tr.asset-row')?.classList.add('is-removing');
           window.setTimeout(() => {
+            if (btn.dataset.removeSecid === 'CASH_RUB') state.cashRub = 0;
             state.portfolio = state.portfolio.filter(x => x.secid !== btn.dataset.removeSecid);
             savePortfolio();
             renderAll();
@@ -1451,13 +1468,14 @@
       els.editorTableWrap.querySelectorAll('tr.asset-row').forEach(row => {
         row.addEventListener('click', (event) => {
           if (event.target.closest('input') || event.target.closest('button')) return;
-          openDetail(row.dataset.secid);
+          if (row.dataset.secid !== 'CASH_RUB') openDetail(row.dataset.secid);
         });
       });
       const clearBtn = document.getElementById('clearPortfolioBtn');
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
           state.portfolio = [];
+          state.cashRub = 0;
           savePortfolio();
           renderAll();
         });
@@ -1564,11 +1582,11 @@
               <span>${fmtPct(totalNow > 0 ? subtotal / totalNow * 100 : 0, 2)}</span>
             </div>
             ${rows.sort((a, b) => b.currentValue - a.currentValue).map(row => `
-              <button type="button" class="class-row" data-secid="${escapeHtml(row.secid)}" aria-label="Открыть карточку ${escapeHtml(row.title)}">
+              ${row.secid === 'CASH_RUB' ? '<div class="class-row">' : `<button type="button" class="class-row" data-secid="${escapeHtml(row.secid)}" aria-label="Открыть карточку ${escapeHtml(row.title)}">`}
                 <span class="dot" style="background:${secidColors[row.secid] || (classColors[group] || '#9CA3AF')};"></span>
                 <span class="class-name">${escapeHtml(row.title)}</span>
                 <span class="class-pct">${fmtPct(totalNow > 0 ? row.currentValue / totalNow * 100 : 0, 2)}</span>
-              </button>
+              ${row.secid === 'CASH_RUB' ? '</div>' : '</button>'}
             `).join('')}
           </div>
         `;
@@ -1931,6 +1949,7 @@
     }
 
     async function openDetail(secid) {
+      if (secid === 'CASH_RUB') return;
       const item = catalogMap[secid];
       if (!item) return;
       const cardUrl = new URL(assetCardUrl(secid), location.href).href;
@@ -1970,6 +1989,11 @@
     let deferredRenderToken = 0;
 
     function renderAll() {
+      const horizonNotice = document.getElementById('importHorizonNotice');
+      if (horizonNotice) {
+        horizonNotice.hidden = !state.requestedMonths;
+        horizonNotice.textContent = `Состав сформирован для инвестиционного срока ${state.requestedMonths} мес. Детальный прогноз рассчитан до ${formatDateRu(resolvedHorizonDate())}. Сумма на полный инвестиционный срок за пределами этой даты не рассчитана. Денежный остаток включен в капитал без начисления процентов.`;
+      }
       document.getElementById('badgeCatalog').textContent = fmtQty(meta.catalog_size || 0);
       const badgeAvailable = document.getElementById('badgeAvailable');
       if (badgeAvailable) badgeAvailable.textContent = fmtQty(meta.available_size || 0);

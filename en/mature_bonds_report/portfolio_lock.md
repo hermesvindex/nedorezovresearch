@@ -1,10 +1,10 @@
 # Portfolio lock date model portfolio
 
-Date fiksatsii: 18 iyunya 2026 year.
+Date fiksatsii: 18 June 2026 year.
 
 ## Osnovanie
 
-Composition model portfolio, istoriya sdelok, krivaya kapitala and ryady benchmarkov by 18 iyunya 2026 year priznany kanonicheskimi. Ikh povtornyy calculation under ezhednevnoy generatsii isklyuchen.
+Composition model portfolio, istoriya sdelok, krivaya kapitala and ryady benchmarkov by 18 June 2026 year priznany kanonicheskimi. Ikh povtornyy calculation under ezhednevnoy generatsii isklyuchen.
 
 ## Kontrolnye pokazateli
 
@@ -31,7 +31,7 @@ Composition model portfolio, istoriya sdelok, krivaya kapitala and ryady benchma
 ## Poryadok obnovleniya
 
 1. Generator proveryaet SHA-256 lock-fayla until rascheta.
-2. Rynochnye data until 18 iyunya 2026 year ne menyayut zafiksirovannye sostav, sdelki and yield.
-3. Torgovye daty posle 18 iyunya 2026 year dobavlyayutsya to zafiksirovannoy krivoy.
+2. Rynochnye data until 18 June 2026 year ne menyayut zafiksirovannye sostav, sdelki and yield.
+3. Torgovye daty posle 18 June 2026 year dobavlyayutsya to zafiksirovannoy krivoy.
 4. Zamena pozitsii vypolnyaetsya posle pogasheniya issue.
 5. Fakt ezhednevnoy generatsii otcheta ne sozdaet sdelku and ne zapuskaet povtornyy otbor.
