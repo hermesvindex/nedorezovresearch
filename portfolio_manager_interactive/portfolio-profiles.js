@@ -45,9 +45,9 @@ window.NR_BETA_DATA = {
     ASV05: { ticker: "RU000A10FJJ9", kind: "bonds", ru: "АСВ БО-05-001Р", en: "ASV BO-05-001R", risk: 8.444389, return: 33.892121, rating: "BB+", duration: 1.864476, liquidity: "high", available: true, asOf: "2026-11-25" },
     VERNEM13: { ticker: "RU000A10FM03", kind: "bonds", ru: "ПКО Вернём 1Р3", en: "PKO Vernyom 1R3", risk: 9.166413, return: 32.32528, rating: "B", duration: 1.875428, liquidity: "medium", available: true, asOf: "2026-11-25" },
 
-    SIBURFX: { ticker: "RU000A10AXW4", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8482.645535, ru: "СИБУР Холдинг, валютный выпуск", en: "SIBUR Holding foreign-currency bond", risk: 8.325177, return: 16.456498, rating: "AAA", liquidity: "high", available: true, asOf: "2026-11-25" },
-    NOVATEKFX: { ticker: "RU000A10AUX8", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8429.42637, ru: "НОВАТЭК, валютный выпуск", en: "NOVATEK foreign-currency bond", risk: 8.274556, return: 16.016002, rating: "AAA", liquidity: "high", available: true, asOf: "2026-11-25" },
-    NORNICKELFX: { ticker: "RU000A10BTU4", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8520.080531, ru: "Норильский никель, валютный выпуск", en: "Norilsk Nickel foreign-currency bond", risk: 11.898839, return: 14.748226, rating: "AAA", liquidity: "medium", available: true, asOf: "2026-11-25" },
+    SIBURFX: { ticker: "RU000A10AXW4", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8482.645535, ru: "СИБУР Холдинг, валютный выпуск", en: "SIBUR Holding foreign-currency bond", risk: 8.272028, return: 16.456498, rating: "AAA", liquidity: "high", available: true, asOf: "2026-11-25" },
+    NOVATEKFX: { ticker: "RU000A10AUX8", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8429.42637, ru: "НОВАТЭК, валютный выпуск", en: "NOVATEK foreign-currency bond", risk: 8.221114, return: 16.016002, rating: "AAA", liquidity: "high", available: true, asOf: "2026-11-25" },
+    NORNICKELFX: { ticker: "RU000A10BTU4", kind: "bonds", currency: "USD", isFxBond: true, entryLotRub: 8520.080531, ru: "Норильский никель, валютный выпуск", en: "Norilsk Nickel foreign-currency bond", risk: 11.861785, return: 14.748226, rating: "AAA", liquidity: "medium", available: true, asOf: "2026-11-25" },
 
     SBMX: { kind: "equity", manager: "Первая", ru: "БПИФ Первая Топ российских акций", en: "Pervaya Top Russian Equities fund", risk: 19.823876, return: 12.50981, liquidity: "high", available: true, asOf: "2026-11-25" },
     EQMX: { kind: "equity", manager: "ВИМ Инвестиции", ru: "БПИФ Индекс МосБиржи", en: "MOEX Index fund", risk: 19.948027, return: 12.584001, liquidity: "high", available: true, asOf: "2026-11-25" },
@@ -60,7 +60,7 @@ window.NR_BETA_DATA = {
     YDEX: { kind: "equity", ru: "Яндекс", en: "Yandex", risk: 23.378268, return: 7.239651, liquidity: "high", sector: "technology", available: true, asOf: "2026-11-25" },
     GMKN: { kind: "equity", ru: "Норильский никель", en: "Norilsk Nickel", risk: 26.457975, return: 11.036597, liquidity: "high", sector: "materials", available: true, asOf: "2026-11-25" },
 
-    GOLD: { kind: "gold", manager: "ВИМ Инвестиции", ru: "БПИФ ВИМ Золото", en: "VIM Gold fund", risk: 24.328298, return: 3.859281, liquidity: "high", available: true, asOf: "2026-11-25" },
+    GOLD: { kind: "gold", manager: "ВИМ Инвестиции", ru: "БПИФ ВИМ Золото", en: "VIM Gold fund", risk: 24.311122, return: 3.859281, liquidity: "high", available: true, asOf: "2026-11-25" },
     SBGD: { kind: "gold", manager: "Первая", ru: "БПИФ Первая Доступное золото", en: "Pervaya Accessible Gold fund", risk: 22.380309, return: -5.421626, liquidity: "high", available: true, asOf: "2026-11-25" },
     AKGD: { kind: "gold", manager: "Альфа-Капитал", ru: "БПИФ Альфа-Капитал Золото", en: "Alfa-Capital Gold fund", risk: 22.793379, return: -4.261427, liquidity: "high", available: true, asOf: "2026-11-25" },
     TGLD: { kind: "gold", manager: "Т-Капитал", ru: "БПИФ Т-Капитал Золото", en: "T-Capital Gold fund", risk: 21.853099, return: -5.393589, liquidity: "medium", available: true, asOf: "2026-11-25" },
